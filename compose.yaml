@@ -1,0 +1,44 @@
+name: folio
+services:
+  folio:
+    build: .
+    restart: unless-stopped
+    init: true
+    read_only: true
+    cap_drop: [ALL]
+    security_opt:
+      - no-new-privileges:true
+    environment:
+      FOLIO_ORIGIN: "https://${FOLIO_DOMINIO:?Configura FOLIO_DOMINIO en .env}"
+      FOLIO_BIND: "0.0.0.0"
+      FOLIO_DATOS: /app/datos
+      FOLIO_PROXY: caddy
+      FOLIO_NOMBRE_1: "${FOLIO_NOMBRE_1:-Titular}"
+      FOLIO_NOMBRE_2: "${FOLIO_NOMBRE_2:-Socio}"
+      PORT: "3737"
+    volumes:
+      - datos:/app/datos
+    healthcheck:
+      test: ['CMD', 'node', '-e', "const h=new URL(process.env.FOLIO_ORIGIN).host;require('node:http').get('http://127.0.0.1:3737/',{headers:{Host:h}},r=>{r.resume(); process.exit(r.statusCode===200?0:1)}).on('error',()=>process.exit(1))"]
+      interval: 30s
+      timeout: 5s
+      retries: 4
+      start_period: 10s
+  caddy:
+    image: caddy:2-alpine
+    restart: unless-stopped
+    environment:
+      FOLIO_DOMINIO: "${FOLIO_DOMINIO:?Configura FOLIO_DOMINIO en .env}"
+    ports:
+      - "80:80"
+      - "443:443"
+    volumes:
+      - ./Caddyfile:/etc/caddy/Caddyfile:ro
+      - certificados:/data
+      - configuracion:/config
+    depends_on:
+      - folio
+volumes:
+  datos:
+  certificados:
+  configuracion:

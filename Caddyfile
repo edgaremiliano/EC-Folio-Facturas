@@ -1,0 +1,8 @@
+{$FOLIO_DOMINIO} {
+    request_body {
+        max_size 16MB
+    }
+    reverse_proxy folio:3737 {
+        header_up X-Real-IP {remote_host}
+    }
+}

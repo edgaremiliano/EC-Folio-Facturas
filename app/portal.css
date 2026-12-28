@@ -1,0 +1,54 @@
+.signin{display:grid;place-items:center;min-height:100vh;min-height:100dvh;padding:40px 20px;background:radial-gradient(ellipse at 86% 12%,#efeaff,transparent 50%),#f8f9fd}
+.portal{width:min(982px,95vw);display:grid;grid-template-columns:46% 54%;overflow:hidden;background:white;border:1px solid #e7e4f2;min-height:578px;border-radius:29px;box-shadow:0 24px 78px #241a5010,0 2px 8px #241a5005}
+.cover{position:relative;isolation:isolate;display:flex;flex-direction:column;padding:45px;align-items:flex-start;background:linear-gradient(145deg,#f3f0ff,#e6e0ff 51%,#d5caff);overflow:hidden}
+.cover::after{content:"";position:absolute;inset:0;z-index:-1;opacity:.7;background:repeating-radial-gradient(ellipse 110% 50% at 110% 106%,transparent 0 16px,#ffffffaa 17px,transparent 18px 25px);mask-image:linear-gradient(155deg,transparent 38%,#000 59%,transparent 88%)}
+.cover .brand{font-size:2rem}
+.slogan{margin-top:52px;font-size:clamp(2.25rem,4vw,2.9rem);line-height:1.04;letter-spacing:-.056em;color:#231c48;font-weight:720}
+.slogan span{display:block}
+.cover-art{margin:auto;position:relative;width:100%}
+.cover-art img{width:99%;margin:24px auto 34px;filter:drop-shadow(0 18px 18px #4b20a227);transform:rotate(-5deg)}
+.cover-art .g1{left:0}.cover-art .g3{right:0}.cover-art .g4{right:0;top:37%}
+.secure-label{display:flex;align-items:center;font-size:.91rem;font-weight:580;gap:8px;color:#4f428a}
+.auth-form{padding:44px 13%;display:flex;flex-direction:column;justify-content:center}
+.auth-form h1{font-size:clamp(1.88rem,3vw,2.28rem);font-weight:735;letter-spacing:-.046em;line-height:1.16}
+.auth-form>p:not(.warning){letter-spacing:-.012em;color:#66687f;margin:11px 0 13px}
+.auth-form .field{margin-top:22px;font-weight:600}
+.input-icon{position:relative}
+.input-icon input{padding-left:43px;height:50px;border-radius:11px;letter-spacing:-.01em}
+.input-icon input[type=password],.input-icon input[name=password],.input-icon input[name=repeat],.input-icon input[name=previous]{padding-right:41px}
+.input-icon input[readonly]{background:#f7f6fc;color:#53478b}
+.input-icon>svg,.input-icon .icon-btn{position:absolute;top:50%;transform:translateY(-50%);color:#777c96}
+.input-icon>svg{left:15px;pointer-events:none}
+.input-icon .icon-btn{right:6px}
+.input-icon .icon-btn:active:not(:disabled){transform:translateY(-50%) scale(.96)}
+.login-button{min-height:50px;margin:28px 0 17px;font-size:1rem}
+.auth-form .link{font-size:.9rem;margin:3px auto 0;padding:5px}
+.help-login,.session-msg{border-radius:11px;padding:13px;color:#5b4a9c;background:#f4f1ff;font-size:.91rem;margin-top:13px}
+.import-bar{display:flex;align-items:center;gap:14px;color:#5136b5;background:#f3f0ff;border:1px solid #e0d9ff;border-radius:14px;padding:15px 20px;margin:21px 0 -3px}
+.import-bar>div{flex:1}
+.import-bar strong,.import-bar span{display:block}
+.import-bar span{color:#5c6077;font-size:.895rem;margin-top:3px}
+.import-bar .secondary{min-height:40px;font-size:.91rem;color:#5938c4}
+@media(max-width:900px){
+ .auth-form{padding:35px 9%}.cover{padding:35px}.portal{min-height:540px}
+ .import-bar>svg{display:none}
+}
+@media(max-width:715px){
+ .signin{padding:18px 13px}
+ .portal{min-height:0;width:min(460px,100%);display:block;border-radius:23px}
+ .slogan{display:none}
+ .cover{padding:27px;min-height:133px;justify-content:center;gap:13px}
+ .cover .brand{font-size:1.82rem}
+ .cover-art{position:absolute;width:42%;right:3%;top:1%;height:100%;display:grid;align-items:center}
+ .cover-art img{max-height:113px;max-width:100%;width:auto;margin:0 auto}
+ .secure-label{font-size:.85rem}
+ .auth-form{padding:31px 25px 27px}
+ .auth-form .field{margin-top:15px}
+ .import-bar{display:block;padding:15px}
+ .import-bar .secondary{margin-top:12px;width:100%}
+}
+@media(max-width:370px){.cover-art img{max-width:120px}.auth-form{padding-inline:18px}.cover{padding-inline:20px}}
+
+.file-select input[type=file]{height:auto;width:100%;padding:8px;font-size:.87rem;overflow:hidden;text-overflow:ellipsis}
+.file-select input::file-selector-button{padding:9px 12px;background:#f0ecff;color:#5637bf;border:0;border-radius:7px;font:inherit;font-weight:590;margin-right:10px;cursor:pointer}
+.file-select input::file-selector-button:hover{background:#e6deff}

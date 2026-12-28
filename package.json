@@ -1,0 +1,36 @@
+{
+  "name": "folio-independiente",
+  "version": "1.1.0",
+  "private": true,
+  "type": "module",
+  "engines": {
+    "node": ">=24.12.0"
+  },
+  "scripts": {
+    "start": "node folio.cjs",
+    "privado": "node --env-file=.env.acceso folio.cjs",
+    "build": "node tools/build.mjs",
+    "test": "node --test tests/*.test.mjs",
+    "typecheck": "tsc --noEmit",
+    "db:generate": "drizzle-kit generate",
+    "web": "node tools/web.mjs"
+  },
+  "devDependencies": {
+    "@fontsource-variable/dm-sans": "5.3.1",
+    "@types/node": "24",
+    "@types/react": "19.2.14",
+    "@types/react-dom": "19.2.3",
+    "drizzle-kit": "0.31.10",
+    "drizzle-orm": "0.45.2",
+    "esbuild": "0.28.0",
+    "fflate": "0.8.2",
+    "jose": "6.3.1",
+    "lucide-react": "1.31.0",
+    "pdfjs-dist": "5.4.624",
+    "react": "19.2.6",
+    "react-dom": "19.2.6",
+    "saxes": "6.0.0",
+    "typescript": "5.9.3",
+    "vite": "8.0.13"
+  }
+}

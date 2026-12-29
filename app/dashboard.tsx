@@ -11,7 +11,7 @@ type Section="all"|"favorites"|"trash"
 type Panel={type:"new"|"help"|"security"|"backup"}|{type:"edit"|"remove",inv:Invoice}|{type:"view",inv:Invoice,kind:Kind}
 import {MyAccount, type Account, type AccountPanel} from "./account"
 const sections=[
-  {id:"all",title:"Mis facturas",subtitle:"Organiza, consulta y descarga tus facturas en un solo lugar.",link:"Facturas",icon:FileText},
+  {id:"all",title:"Facturas",subtitle:"Busca por fecha o descripción y descarga el PDF o el XML.",link:"Facturas",icon:FileText},
   {id:"favorites",title:"Favoritas",subtitle:"Accede rápidamente a las facturas que marcaste con una estrella.",link:"Favoritas",icon:Star},
   {id:"trash",title:"Papelera",subtitle:"Restaura una factura para que vuelva a aparecer en tu archivo.",link:"Papelera",icon:Trash2}
 ] as const
@@ -148,7 +148,7 @@ export default function Dashboard({user,logout}:{user:Account,logout:()=>Promise
   const showNew=()=>open({type:"new"})
   return <>
     <header className="masthead"><div className="frame mast-inner">
-      <a className="brand" href="/" onClick={e=>{e.preventDefault();changeSection("all");void refresh()}}><img alt="" width={37} height={37} src="/favicon.svg"/>Folio</a>
+      <a className="brand" href="/" onClick={e=>{e.preventDefault();changeSection("all");void refresh()}}><img alt="EC" width={38} height={38} src="/favicon.svg"/>Archivo Fiscal</a>
       <nav aria-label="Archivo">{sections.map(({link,id,icon:Icon})=><button key={id} className={section===id?"active":""} aria-current={section===id?"page":undefined} onClick={()=>changeSection(id)}><Icon size={18}/>{link}</button>)}</nav>
       <div className="account-area">
         <button className="private" aria-label="Información del acceso privado" onClick={()=>open({type:"security"})}><LockKeyhole size={16}/><span>Acceso privado</span></button>
@@ -157,7 +157,7 @@ export default function Dashboard({user,logout}:{user:Account,logout:()=>Promise
           <div className="user-info"><strong>{user.name}</strong><span>@{user.login}</span></div>
           <button onClick={()=>{void refresh()}}><RefreshCw/>Actualizar archivo</button>
           <button onClick={()=>open({type:"backup"})}><FolderDown/>Descargar respaldo</button>
-          <button onClick={()=>open({type:"help"})}><BookOpen/>Cómo usar Folio</button>
+          <button onClick={()=>open({type:"help"})}><BookOpen/>Cómo usar el archivo</button>
           {user.invite&&<button onClick={()=>panel("invite")}><UserRoundPlus/>Invitar a {user.invite.name}</button>}
           {user.pending&&<button onClick={()=>panel("import")}><FileLock2/>Importar facturas</button>}
           <button onClick={()=>panel("change")}><KeyRound/>Cambiar contraseña</button>
@@ -168,7 +168,7 @@ export default function Dashboard({user,logout}:{user:Account,logout:()=>Promise
 
     <main className="frame container">
       <Banner current={section} upload={showNew}/>
-      {user.pending&&ready&&items.length===0&&<section className="import-bar"><FileLock2 size={21}/><div><strong>¿Ya tienes un paquete de Folio?</strong><span>Importa tus documentos con la llave privada o sube una factura nueva.</span></div><button className="secondary" onClick={()=>panel("import")}>Importar facturas</button></section>}
+      {user.pending&&ready&&items.length===0&&<section className="import-bar"><FileLock2 size={21}/><div><strong>¿Ya tienes un paquete de facturas?</strong><span>Importa tus documentos con la llave privada o sube una factura nueva.</span></div><button className="secondary" onClick={()=>panel("import")}>Importar facturas</button></section>}
       <div className="toolbar" role="search">
         <label className="search"><Search size={21}/><input ref={searchBox} type="text" autoComplete="off" value={query} aria-label="Buscar factura por fecha o descripción" placeholder="Buscar factura por fecha o descripción" onChange={e=>changeSearch(e.target.value)}/>
           {query?<button aria-label="Borrar búsqueda" className="icon-btn" onClick={()=>{changeSearch("");searchBox.current?.focus()}}><X size={17}/></button>:<kbd>Ctrl K</kbd>}
@@ -249,8 +249,8 @@ export default function Dashboard({user,logout}:{user:Account,logout:()=>Promise
       <p>Los archivos descargados se guardan en tu dispositivo. Si usas un equipo compartido, cierra tu sesión al terminar.</p>
       <div className="dialog-actions"><button className="primary" onClick={close}>Entendido</button></div>
     </Dialog>}
-    {modal?.type==="help"&&<Dialog title="Cómo usar Folio" onClose={close} cls="message-box">
-      <h2>Cómo usar Folio</h2>
+    {modal?.type==="help"&&<Dialog title="Cómo usar el archivo" onClose={close} cls="message-box">
+      <h2>Cómo usar el archivo</h2>
       <div className="help-line"><CloudUpload/><p>Sube el PDF y el XML juntos. Si falta uno, agrégalo después desde <strong>Editar factura</strong>.</p></div>
       <div className="help-line"><Search/><p>Busca por descripción, día o mes. Por ejemplo, escribe «gasolina», «05/03/2026» o «marzo 2026».</p></div>
       <div className="help-line"><FileText/><p>Abre un formato para consultarlo o descargarlo por separado. El botón de descarga de la fila reúne ambos archivos en un ZIP.</p></div>

@@ -1,7 +1,7 @@
 @echo off
 setlocal EnableExtensions DisableDelayedExpansion
 cd /d "%~dp0" || exit /b 1
-title Folio
+title EC - Archivo Fiscal
 where.exe node.exe >nul 2>&1 || goto instalar
 where.exe npm.cmd >nul 2>&1 || goto instalar
 node.exe -e "const [a,b]=process.versions.node.split('.').map(Number);process.exit((a>24||(a===24&&b>=12))&&typeof require('node:crypto').argon2==='function'?0:1)" || goto instalar
@@ -16,7 +16,7 @@ set "FOLIO_ORIGIN="
 set "FOLIO_BIND=127.0.0.1"
 set "FOLIO_PROXY="
 set "FOLIO_DATOS=%LOCALAPPDATA%\Folio\datos"
-echo Deja esta ventana abierta. Pulsa Ctrl+C para cerrar Folio.
+echo Deja esta ventana abierta. Pulsa Ctrl+C para cerrar el portal.
 if /i "%~1"=="acceso" goto acceso
 node.exe --disable-warning=ExperimentalWarning folio.cjs --abrir
 if errorlevel 1 goto fallo

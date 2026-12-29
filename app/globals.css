@@ -16,8 +16,8 @@ img{display:block}
 .masthead{background:white;border-bottom:1px solid #e7e8f0}
 .mast-inner,.mast-inner nav,.account-area,.brand,.private,.user-button,.hero,.toolbar,.search,.switch,.date-button,.section-head,.row-actions,.formats,.entry-name,.calendar-actions,.selection,.below,.pagination,.dialog-heading,.dialog-actions,.help-line,.preview-tabs,.doc-tools,.doc-tools>div,.filename{display:flex;align-items:center}
 .mast-inner{height:78px;gap:clamp(36px,5.2vw,86px)}
-.brand{gap:7px;font-size:1.92rem;letter-spacing:-.066em;font-weight:800;line-height:1;color:#1b1934}
-.brand img{width:34px;height:34px;margin-top:-3px}
+.brand{gap:10px;font-size:1.38rem;letter-spacing:-.053em;font-weight:760;line-height:1.12;color:#1b1934;white-space:nowrap}
+.brand img{width:38px;height:38px}
 .mast-inner nav{height:100%;gap:clamp(22px,2.8vw,44px)}
 .mast-inner nav button{height:100%;position:relative;gap:9px;color:#5a6074;font-size:.97rem;font-weight:550;letter-spacing:-.018em}
 .mast-inner nav button.active,.mast-inner nav button:hover,.link,.user-button:hover,.private:hover{color:var(--accent)}
@@ -297,8 +297,8 @@ kbd{font-family:inherit;color:#7a8092;background:#fafafd;border:1px solid #e6e7e
 @media(max-width:760px){
   .mast-inner{height:auto;display:grid;grid-template-columns:1fr auto;gap:0;padding-top:10px}
   .mast-inner nav{grid-column:1/-1;grid-row:2;height:50px;gap:30px;justify-content:flex-start;margin-top:5px}
-  .brand{font-size:1.65rem}
-  .brand img{width:30px;height:30px}
+  .brand{font-size:1.25rem;gap:8px}
+  .brand img{width:34px;height:34px}
   .avatar{height:34px;width:34px;font-size:.88rem}
   .account-area .private span{display:block;font-size:.82rem}
   .private{width:auto}
@@ -455,4 +455,21 @@ kbd{font-family:inherit;color:#7a8092;background:#fafafd;border:1px solid #e6e7e
  .row-actions .icon-btn,.grid-list .entry .row-actions .icon-btn{width:31px}
  .search input::placeholder{font-size:.815rem}
  .data-list .entry{padding:14px 12px 11px}
+}
+
+@media(min-width:761px) and (max-width:1010px){
+  .mast-inner{gap:24px}
+  .mast-inner .brand{font-size:1.24rem;gap:8px}
+  .mast-inner .brand img{width:34px;height:34px}
+  .mast-inner nav{gap:20px}
+  .mast-inner .private span,.mast-inner .separator{display:none}
+}
+@media(max-width:445px){
+  .mast-inner .private span{display:none}
+  .mast-inner .private{width:34px}
+  .mast-inner .private svg{width:17px;height:17px}
+}
+@media(max-width:350px){
+  .mast-inner .brand{font-size:1.08rem;gap:6px}
+  .mast-inner .brand img{width:31px;height:31px}
 }

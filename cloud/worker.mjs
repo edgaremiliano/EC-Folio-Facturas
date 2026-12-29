@@ -3,7 +3,7 @@ import {check,digest,decrypt} from "./privacy.mjs"
 import {account,describe,session} from "./credentials.mjs"
 import {assets} from "folio:assets"
 
-const headers={
+export const headers={
   "Cache-Control":"private, no-store, max-age=0",
   "X-Content-Type-Options":"nosniff",
   "X-Frame-Options":"DENY",
@@ -13,7 +13,7 @@ const headers={
   "X-Robots-Tag":"noindex,nofollow,noarchive",
   "Content-Security-Policy":"default-src 'none'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self' data: blob:; connect-src 'self'; worker-src 'self' blob:; frame-ancestors 'none'; form-action 'self'; base-uri 'none'; object-src 'none'"
 }
-const json=(v,status=200,extra={})=>Response.json(v,{status,headers:{...headers,...extra}})
+export const json=(v,status=200,extra={})=>Response.json(v,{status,headers:{...headers,...extra}})
 async function parse(req,multi=false){
   const type=req.headers.get("content-type")||""
   const max=multi?14712832:4096
@@ -38,6 +38,12 @@ async function parse(req,multi=false){
   }catch{}
   check(false,"Contenido no válido.")
 }
+export function authorize(req,expected){
+  const method=req.method
+  const site=req.headers.get("sec-fetch-site"),origin=req.headers.get("origin")
+  check(req.headers.get("X-Folio")==="1"&&(!site||site==="same-origin"),"Acceso denegado.",403)
+  check((method==="GET"&&!origin)||(origin&&origin===expected),"Solicitud no autorizada.",403)
+}
 async function route(req,env){
   const url=new URL(req.url),path=url.pathname,method=req.method
   if(!path.startsWith("/api/")){
@@ -47,9 +53,7 @@ async function route(req,env){
     return new Response(method==="HEAD"?null:Uint8Array.from(atob(content),c=>c.charCodeAt(0)),{headers:{...headers,"Content-Type":mime}})
   }
   const action=path.slice(5)
-  const site=req.headers.get("sec-fetch-site"),origin=req.headers.get("origin")
-  check(req.headers.get("X-Folio")==="1"&&(!site||site==="same-origin"),"Acceso denegado.",403)
-  check((method==="GET"&&!origin)||(origin&&origin===env.FOLIO_ORIGIN),"Solicitud no autorizada.",403)
+  authorize(req,env.FOLIO_ORIGIN)
   const db=env.DB
   const current=await session(req,db)
   if(method==="GET"&&action==="sesion")return json(await describe(env,current))

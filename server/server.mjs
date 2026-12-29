@@ -43,9 +43,9 @@ if(option==="respaldar"||option==="restaurar"){
   }else{
     const server=createServer({requestTimeout:60000,headersTimeout:15000,maxHeaderSize:16384},app.handle)
     server.maxConnections=80
-    server.on("error",e=>{console.error(e.code==="EADDRINUSE"?"El puerto está ocupado. Revisa si Folio ya está abierto.":"No fue posible iniciar Folio.");app.close();process.exitCode=1})
+    server.on("error",e=>{console.error(e.code==="EADDRINUSE"?"El puerto está ocupado. Revisa si el portal ya está abierto.":"No fue posible iniciar el portal.");app.close();process.exitCode=1})
     server.listen(port,host,()=>{
-      console.log("Folio disponible en "+origin)
+      console.log("EC | Archivo Fiscal disponible en "+origin)
       let link=origin
       if((local||access)&&!app.users.member(app.users.admin).password){
         link=app.users.invite(app.users.admin).link

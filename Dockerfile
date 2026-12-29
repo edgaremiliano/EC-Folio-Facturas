@@ -3,11 +3,12 @@ WORKDIR /build
 COPY package.json package-lock.json ./
 RUN npm ci --include=dev --no-fund --no-audit
 COPY app/ ./app/
+COPY cloud/ ./cloud/
 COPY lib/ ./lib/
 COPY public/ ./public/
 COPY server/ ./server/
 COPY tools/ ./tools/
-COPY index.html tsconfig.json ./
+COPY index.html portal.html tsconfig.json ./
 RUN npm run typecheck && npm run build
 
 FROM node:24-bookworm-slim

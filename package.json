@@ -1,6 +1,6 @@
 {
-  "name": "folio-independiente",
-  "version": "1.1.0",
+  "name": "ec-archivo-fiscal",
+  "version": "1.2.0",
   "private": true,
   "type": "module",
   "engines": {
@@ -9,11 +9,12 @@
   "scripts": {
     "start": "node folio.cjs",
     "privado": "node --env-file=.env.acceso folio.cjs",
-    "build": "node tools/build.mjs",
+    "build": "node tools/build.mjs && node tools/web.mjs --independent",
     "test": "node --test tests/*.test.mjs",
     "typecheck": "tsc --noEmit",
     "db:generate": "drizzle-kit generate",
-    "web": "node tools/web.mjs"
+    "web": "node tools/web.mjs",
+    "deploy": "npx --yes wrangler@4.177.0 d1 migrations apply DB --remote && npx --yes wrangler@4.177.0 deploy"
   },
   "devDependencies": {
     "@fontsource-variable/dm-sans": "5.3.1",
@@ -32,5 +33,12 @@
     "saxes": "6.0.0",
     "typescript": "5.9.3",
     "vite": "8.0.13"
+  },
+  "cloudflare": {
+    "bindings": {
+      "EC_CLAVE": {
+        "description": "Copia los 64 caracteres del archivo privado EC-Clave.txt. Conserva una copia de esta clave fuera de GitHub."
+      }
+    }
   }
 }

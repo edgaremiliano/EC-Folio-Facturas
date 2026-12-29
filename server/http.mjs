@@ -58,7 +58,7 @@ export function createApp({dir,root,origin,access=null,initialNames}){
         return res.end(req.method==="HEAD"?undefined:content)
       }
       check(req.headers["x-folio"]==="1"&&(!req.headers["sec-fetch-site"]||req.headers["sec-fetch-site"]==="same-origin"),"Solicitud no autorizada.",403)
-      if(req.method!=="GET"||req.headers.origin)check(req.headers.origin===origin,"El origen no coincide con Folio.",403)
+      if(req.method!=="GET"||req.headers.origin)check(req.headers.origin===origin,"El origen no coincide con el portal.",403)
       const session=users.current(req.headers.cookie,identity),action=u.pathname.slice(5)
       if(req.method==="GET"&&action==="sesion")return json({user:session?{...users.describe(session),pending:session.login===users.admin&&files.available()}:null})
       if(req.method==="POST"&&["entrar","activar","cambiar","salir","invitar"].includes(action)){

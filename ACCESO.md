@@ -20,8 +20,8 @@ FOLIO_PROXY=cloudflare
 PORT=3738
 ~~~
 
-5. Ejecuta **Abrir-con-Access.cmd**. El servicio valida la firma JWT, emisor, audiencia, vencimiento y correo antes de servir la página. El correo debe corresponder al perfil de Folio. Tras verificar el correo abre el enlace de activación en ese navegador. Puedes volver a pegarlo si se perdió durante la redirección.
-6. Verifica el cierre de sesión de Folio y el de Cloudflare Access si utilizas un equipo compartido. Mantén en privado el archivo de configuración, los respaldos y el token del túnel.
+5. Ejecuta **Abrir-con-Access.cmd**. El servicio valida la firma JWT, emisor, audiencia, vencimiento y correo antes de servir la página. El correo debe corresponder al perfil del archivo. Tras verificar el correo abre el enlace de activación en ese navegador. Puedes volver a pegarlo si se perdió durante la redirección.
+6. Verifica el cierre de sesión del archivo y el de Cloudflare Access si utilizas un equipo compartido. Mantén en privado el archivo de configuración, los respaldos y el token del túnel.
 
 ## Documentación
 

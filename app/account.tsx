@@ -53,6 +53,49 @@ function values(e:FormEvent<HTMLFormElement>){
   delete v.repeat
   return v
 }
+function Cover(){
+  return <div className="cover">
+        <div className="brand"><img width={44} height={44} src="/favicon.svg" alt="EC"/>Archivo Fiscal</div>
+        <div className="slogan"><span>Tu archivo</span> de facturas.</div>
+        <div className="cover-art" aria-hidden>
+          <i className="glint g1"/><i className="glint g2"/><i className="glint g3"/><i className="glint g4"/>
+          <img src="/archivo.webp" alt=""/>
+        </div>
+        <div className="secure-label"><ShieldCheck size={19}/>Acceso privado</div>
+      </div>
+}
+export function Install(){
+  const [busy,work]=useState(false),[error,warn]=useState("")
+  const [bundle,pick]=useState<File>()
+  async function submit(e:FormEvent<HTMLFormElement>){
+    e.preventDefault()
+    if(!bundle||busy)return
+    work(true);warn("")
+    try{
+      if(!bundle.size||bundle.size>1500000)throw Error("Revisa el tamaño del archivo de inicio.")
+      const r=await fetch("/api/instalar",{method:"POST",credentials:"same-origin",cache:"no-store",redirect:"error",
+        headers:{"Content-Type":"application/octet-stream","X-Folio":"1"},body:bundle})
+      const result=await r.json()
+      if(!r.ok||!result.code)throw Error(result.error||"No se pudo iniciar el archivo.")
+      location.replace("/#"+new URLSearchParams({activar:result.code,usuario:result.user}).toString())
+    }catch(e){warn(e instanceof Error?e.message:"Verifica la conexión.");work(false)}
+  }
+  return <main className="signin">
+    <div className="portal">
+      <Cover/>
+      <form className="auth-form" onSubmit={submit}>
+        <h1>Configura tu archivo</h1>
+        <p>Abre el paquete privado de inicio para recuperar las facturas y activar la cuenta del titular.</p>
+        <label className="field file-select"><span>Paquete de inicio</span>
+          <input type="file" accept=".ec" required disabled={busy} onChange={e=>pick(e.target.files?.[0])}/>
+        </label>
+        <Notice msg={error}/>
+        <button className="primary login-button" disabled={busy||!bundle}>{busy?<><Loader2 className="spinner" size={18}/>Preparando archivo…</>:"Continuar"}</button>
+        <div className="session-msg">Selecciona el archivo con extensión .ec. La clave de instalación se configura únicamente en Cloudflare.</div>
+      </form>
+    </div>
+  </main>
+}
 export function Login({code,user,clear,message}:{code:string,user:string,clear:()=>void,message:string}){
   const [busy,work]=useState(false),[error,warn]=useState(""),[help,toggle]=useState(false)
   const first=!!code
@@ -68,26 +111,18 @@ export function Login({code,user,clear,message}:{code:string,user:string,clear:(
   }
   return <main className="signin">
     <div className="portal">
-      <div className="cover">
-        <div className="brand"><img width={38} src="/favicon.svg" alt=""/>Folio</div>
-        <div className="slogan"><span>Tu archivo</span> de facturas.</div>
-        <div className="cover-art" aria-hidden>
-          <i className="glint g1"/><i className="glint g2"/><i className="glint g3"/><i className="glint g4"/>
-          <img src="/archivo.webp" alt=""/>
-        </div>
-        <div className="secure-label"><ShieldCheck size={19}/>Acceso privado</div>
-      </div>
+      <Cover/>
       <form className="auth-form" onSubmit={submit}>
         <h1>{first?"Activa tu cuenta":"Inicia sesión"}</h1>
-        <p>{first?"Elige una frase de al menos 15 caracteres que solo tú conozcas.":"Ingresa con tu usuario y contraseña de Folio."}</p>
+        <p>{first?"Elige una frase de al menos 15 caracteres que solo tú conozcas.":"Ingresa con tu usuario y contraseña."}</p>
         {!!message&&<div className="session-msg" role="status">{message}</div>}
         <div className="field"><label htmlFor="user">Usuario</label><div className="input-icon"><UserRound size={18}/><input id="user" name="user" required autoComplete="username" maxLength={42} defaultValue={user} readOnly={first} autoCorrect="off" autoCapitalize="none" spellCheck={false} placeholder="Tu usuario"/></div></div>
         <Password label={first?"Crea tu contraseña":"Contraseña"} id="password" fresh={first}/>
         {first&&<Password label="Confirma tu contraseña" id="repeat" fresh/>}
         <Notice msg={error}/>
-        <button className="primary login-button" disabled={busy}>{busy&&<Loader2 className="spinner" size={18}/>}{first?"Activar y entrar":"Entrar a Folio"}</button>
+        <button className="primary login-button" disabled={busy}>{busy&&<Loader2 className="spinner" size={18}/>}{first?"Activar y entrar":"Entrar al archivo"}</button>
         <button className="link" type="button" onClick={()=>first?clear():toggle(!help)}>{first?"Ya tengo una cuenta":"¿Necesitas ayuda para entrar?"}</button>
-        {help&&!first&&<p className="help-login">El primer ingreso requiere una invitación privada. Si olvidaste tu contraseña, solicita un enlace nuevo al administrador de Folio.</p>}
+        {help&&!first&&<p className="help-login">Si es tu primera vez, abre el enlace de tu invitación privada. Si olvidaste tu contraseña, contacta a quien administra el archivo.</p>}
       </form>
     </div>
   </main>
@@ -135,13 +170,13 @@ export function MyAccount({mode,close,user}:{mode:AccountPanel,close:()=>void,us
       void execute(async()=>{
         const items=await readBundle(bundle,keyFile)
         const result=await fetch("/api/importar",{method:"POST",credentials:"same-origin",cache:"no-store",headers:{"X-Folio":"1","Content-Type":"application/json"},body:JSON.stringify({items})})
-        if(!result.headers.get("content-type")?.includes("application/json"))throw Error("Vuelve a ingresar a Folio y repite la importación.")
+        if(!result.headers.get("content-type")?.includes("application/json"))throw Error("Vuelve a iniciar sesión y repite la importación.")
         const response=await result.json()
         if(!result.ok)throw Error(response.error||"No se pudieron importar los documentos.")
         location.reload()
       })
     }}>
-      <p>Selecciona los dos archivos de la entrega privada. La llave se usa en este navegador. Folio guardará las facturas en tu instalación.</p>
+      <p>Selecciona los dos archivos de la entrega privada. La llave se usa en este navegador. Las facturas se guardarán en tu instalación.</p>
       <label className="field file-select"><span>Paquete de facturas <small>.folio</small></span>
         <input required type="file" disabled={busy} accept=".folio" onChange={e=>chooseBundle(e.target.files?.[0])}/>
       </label>

@@ -75,7 +75,7 @@ export function accounts(db,origin,initialNames=["Titular","Socio"]){
   })
   const member=u=>db.prepare("SELECT * FROM members WHERE login=?").get(u)
   function invite(login,reset=false){
-    check(Object.hasOwn(names,login),"Revisa el nombre del usuario de Folio.")
+    check(Object.hasOwn(names,login),"Revisa el nombre de usuario.")
     check(!member(login).password||reset,"La cuenta ya está activa.",409)
     const code=token(),expires=Date.now()+86400000
     db.prepare("UPDATE members SET activation=?,expires=? WHERE login=?").run(digest(code),expires,login)

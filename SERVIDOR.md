@@ -7,7 +7,7 @@ Usa un subdominio propio con DNS apuntando al servidor y almacenamiento persiste
 En la carpeta de trabajo ejecuta estos comandos. En el editor sustituye el dominio de ejemplo por el tuyo sin protocolo ni barra final. Los dos nombres se leen al crear una base nueva. El primero corresponde al titular.
 
 ~~~sh
-cp .env.example .env
+cp .env.servidor.example .env
 nano .env
 docker compose config --quiet
 docker compose up -d --build
@@ -29,7 +29,7 @@ Crea copias frecuentes y consérvalas cifradas fuera del equipo. El primer coman
 
 ~~~sh
 docker compose exec -T folio node folio.cjs respaldar
-docker compose cp folio:/app/datos/copias/Folio-NOMBRE /ruta/privada/
+docker compose cp folio:/app/datos/copias/EC-Archivo-NOMBRE /ruta/privada/
 ~~~
 
 El respaldo contiene la base y la llave del almacén. Al reunirlas se pueden recuperar los archivos. Protege ambas. El respaldo descarta sesiones e invitaciones pendientes. Las fechas, descripciones y nombres de adjuntos son metadatos en SQLite. El código cifra cada adjunto con AES-256-GCM y deriva las contraseñas con Argon2id.

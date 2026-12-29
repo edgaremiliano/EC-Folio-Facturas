@@ -18,3 +18,8 @@
 !public/archivo.webp
 !public/favicon.svg
 !public/pdfjs-LICENSE.txt
+
+!cloud/
+!cloud/*.mjs
+!cloud/*.ts
+!portal.html

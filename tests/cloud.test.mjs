@@ -9,9 +9,9 @@ import {readBundle} from "../lib/initial.ts"
 import {seal} from "../server/security.mjs"
 import {randomBytes} from "node:crypto"
 
-async function worker(){
+async function worker(entry="cloud/worker.mjs"){
   const result=await build({
-    entryPoints:["cloud/worker.mjs"],bundle:true,format:"esm",platform:"browser",target:"es2022",write:false,
+    entryPoints:[entry],bundle:true,format:"esm",platform:"browser",target:"es2022",write:false,
     define:{FOLIO_SETUP_ENABLED:"false"},
     plugins:[{name:"assets",setup(b){
       b.onResolve({filter:/^folio:assets$/},()=>({path:"folio:assets",namespace:"views"}))
@@ -99,4 +99,75 @@ test("El navegador puede abrir un paquete cifrado de escritorio sin subir la lla
   const bundle=new File([blob],"ejemplo.folio"),file=new File(["FOLIO1-"+key.toString("base64url")],"llave.txt")
   assert.deepEqual(await readBundle(bundle,file),items)
   await assert.rejects(readBundle(bundle,new File(["otra"],"otra.txt")))
+})
+
+import {prepare} from "../tools/paquete-ec.mjs"
+import {keys,localBucket,unpack} from "../cloud/transfer.mjs"
+
+test("EC independiente con D1 · alta privada, importación, sesiones y descargas",async t=>{
+  const app=await worker("cloud/independent.mjs"),{DB}=example(t),secret=token(),adminPass=token(),guestPass=token()
+  const env={DB,EC_CLAVE:secret,ASSETS:{fetch:()=>new Response("EC | Archivo Fiscal")}}
+  const root="https://prueba.example.test"
+  const send=(path,body,cookie="",extra={},runtime=env)=>{
+    const multiple=body instanceof FormData,bytes=body instanceof Uint8Array
+    const headers={origin:root,"X-Folio":"1",cookie}
+    if(bytes)Object.assign(headers,{"content-type":"application/octet-stream","content-length":String(body.byteLength)})
+    else if(body&&!multiple)headers["content-type"]="application/json"
+    const request=new Request(root+"/api/"+path,{method:body?"POST":"GET",headers:{...headers,...extra},body:multiple||bytes?body:JSON.stringify(body)})
+    return app.fetch(request,runtime)
+  }
+  const sid=r=>r.headers.get("set-cookie")?.split(";")[0]
+  const pdf="%PDF-1.7\n"+token()+"\n%%EOF",xml="<Factura/>"
+  const pack=await prepare(secret,["Autor","Lector"],[{issued:"2026-01-31",description:"Prueba",files:[new File([pdf],"uno.pdf"),new File([xml],"uno.xml")]}])
+  assert.equal((await app.fetch(new Request(root),env)).headers.get("X-Frame-Options"),"DENY")
+  assert.ok(!Buffer.from(pack).includes("Prueba"))
+  assert.equal((await send("sesion",undefined,"",{},{DB})).status,503)
+  assert.equal((await (await send("sesion")).json()).initialize,true)
+  assert.equal((await send("facturas")).status,401)
+  assert.equal((await send("instalar",pack,"",{origin:"https://otra.example.test"})).status,403)
+  const bad=pack.slice();bad[99]^=1
+  assert.equal((await send("instalar",bad)).status,400)
+  assert.equal((await send("instalar",pack,"",{},{DB,EC_CLAVE:token()})).status,400)
+  const first=await send("instalar",pack)
+  assert.equal(first.status,201)
+  const previous=await first.json()
+  const {code,user}=await (await send("instalar",pack)).json()
+  assert.equal(user,"autor")
+  assert.equal((await send("activar",{code:previous.code,user,password:adminPass})).status,400)
+  assert.equal((await send("facturas")).status,401)
+  const a=sid(await send("activar",{code,user,password:adminPass}))
+  assert.ok(a)
+  assert.equal((await send("instalar",pack)).status,409)
+  const invite=await (await send("invitar",{},a)).json()
+  assert.equal(new URL(invite.link).origin,root)
+  const b=sid(await send("activar",{code:new URLSearchParams(new URL(invite.link).hash.slice(1)).get("activar"),user:"lector",password:guestPass}))
+  assert.ok(b)
+  const list=await (await send("facturas",undefined,b)).json()
+  assert.equal(list.invoices.length,1)
+  assert.equal(list.invoices[0].files.length,2)
+  for(const [file,data] of [["pdf",pdf],["xml",xml]]){
+    const api="archivo?id="+list.invoices[0].id+"&tipo="+file
+    assert.equal((await send(api)).status,401)
+    const r=await send(api,undefined,b)
+    assert.equal(r.status,200)
+    assert.equal(await r.text(),data)
+  }
+  const form=new FormData(),long="%PDF-1.7\n"+token().repeat(12500)+"\n%%EOF"
+  form.set("issued","2026-02-10");form.set("description","Recibo")
+  form.set("file",new File([long],"prueba.pdf"))
+  const put=await send("facturas",form,b)
+  assert.equal(put.status,201)
+  const item=await put.json()
+  const loaded=await send("archivo?id="+item.id+"&tipo=pdf",undefined,a)
+  assert.equal((await loaded.text())===long,true)
+  assert.equal((await send("sesion",undefined,a,{},{DB,EC_CLAVE:token()})).status,503)
+  assert.equal((await send("salir",{},a)).status,200)
+  assert.equal((await send("facturas",undefined,a)).status,401)
+  assert.ok(sid(await send("entrar",{user,password:adminPass})))
+  assert.equal((await send("facturas",undefined,b)).status,200)
+  const testBucket=localBucket(DB)
+  await testBucket.put("test",new Uint8Array(5))
+  await testBucket.delete("test")
+  assert.equal(await testBucket.get("test"),null)
+  await assert.rejects(unpack((await keys(token())).transport,pack))
 })

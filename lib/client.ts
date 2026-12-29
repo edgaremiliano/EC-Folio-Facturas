@@ -49,5 +49,5 @@ export async function downloadGroup(items:Invoice[],progress:(s:string)=>void,ba
   }
   if(backup||items.length>1) files["indice.json"]=strToU8(JSON.stringify(index,null,2))
   const zip=zipSync(files,{level:0})
-  save(new Blob([zip as Uint8Array<ArrayBuffer>],{type:"application/zip"}),(items.length===1?name(items[0]):"Folio - Facturas")+".zip")
+  save(new Blob([zip as Uint8Array<ArrayBuffer>],{type:"application/zip"}),(items.length===1?name(items[0]):"EC - Archivo Fiscal")+".zip")
 }

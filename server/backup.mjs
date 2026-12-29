@@ -16,11 +16,11 @@ function verify(db,key){
   return count
 }
 export function snapshot(dir){
-  check(existsSync(join(dir,data))&&existsSync(join(dir,secret)),"Inicia Folio antes de crear una copia.")
+  check(existsSync(join(dir,data))&&existsSync(join(dir,secret)),"Abre el portal antes de crear una copia.")
   const key=readFileSync(join(dir,secret))
   const parent=join(dir,"copias")
   mkdirSync(parent,{recursive:true,mode:0o700})
-  const name="Folio-"+new Date().toISOString().slice(0,19).replaceAll(":","-")+"-"
+  const name="EC-Archivo-"+new Date().toISOString().slice(0,19).replaceAll(":","-")+"-"
   const dest=mkdtempSync(join(parent,name))
   try{
     const db=new DatabaseSync(join(dir,data))

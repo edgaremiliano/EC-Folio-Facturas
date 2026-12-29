@@ -1,6 +1,10 @@
-# Folio
+# EC | Archivo Fiscal
 
 Archivo privado de facturas para dos personas. Cada una usa su propia contraseña y las dos consultan los mismos documentos. La interfaz está en español y se adapta al celular y a la computadora.
+
+[Publicar EC en Cloudflare](https://deploy.workers.cloudflare.com/?url=https%3A%2F%2Fgithub.com%2Fedgaremiliano%2FEC-Folio-Facturas) · [Guía del titular](DEPLOY.md)
+
+Para entrar a una instalación existente, abre la invitación privada o la dirección que te compartió el titular. GitHub Pages solo sirve la página informativa.
 
 ## Lo que permite hacer
 
@@ -16,8 +20,9 @@ Archivo privado de facturas para dos personas. Cada una usa su propia contraseñ
 | --- | --- | --- |
 | Windows | Iniciar-Folio.cmd | Carpeta de datos del usuario de Windows |
 | Servidor Linux | [Guía del servidor](SERVIDOR.md) | Volumen persistente de Docker |
-| Cloudflare Workers | [Guía web](WEB.md) | D1 y R2 de la instalación |
-| Computadora con acceso remoto | [Guía de acceso](ACCESO.md) | Equipo que ejecuta Folio |
+| Cloudflare Workers | [Publicación independiente](DEPLOY.md) | D1 de tu cuenta |
+| Worker con almacenamiento separado | [Guía web](WEB.md) | D1 y R2 de la instalación |
+| Computadora con acceso remoto | [Guía de acceso](ACCESO.md) | Equipo que ejecuta el portal |
 
 Para trabajar en equipo, ambos deben usar la misma dirección. Estas instalaciones funcionan por separado. No hay sincronización entre ellas.
 
